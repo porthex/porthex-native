@@ -32,6 +32,7 @@ if 'cursor' in sys.argv:
  try:
   for k,x,y,expected in [('Calendar',60,20,arrow),('Calendar',100,90,hand),('Calendar',100,180,arrow),
       ('AIAccounts',60,20,arrow),('AIAccounts',282,19,hand),('AIAccounts',221,60,arrow),
+      ('AIAccounts',92,60,arrow),('AIAccounts',92,156,arrow),
       ('Games',33,65,hand),('Games',320,125,arrow),('Games',25,204,arrow),('Games',310,204,next_cursor),
       ('Games',165,204,arrow),('TopBar',151,20,arrow)]:
    assert g.GetCursorPos()==point, 'user moved pointer'

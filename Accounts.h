@@ -100,7 +100,7 @@ void mount() {
     if (!trial)
         SetTimer(widget.hwnd, 5, 300000, nullptr);
 }
-enum { Refresh = 1, Subscription, Usage };
+enum { Refresh = 1, Usage };
 int hit(int x, int y) {
     if (x < 12 || x >= 334)
         return 0;
@@ -108,16 +108,12 @@ int hit(int x, int y) {
         return x >= 184 && !feed.busy ? Refresh : 0;
     int i = y >= 136;
     int offset = y - i * 96;
-    if (offset >= 77 && offset < 126 && available[i])
-        return Usage + i;
-    return offset >= 45 && offset < 76 && x < 182 ? Subscription : 0;
+    return offset >= 77 && offset < 126 && available[i] ? Usage + i : 0;
 }
 void click(int action) {
     if (action == Refresh)
         feed.refresh();
-    else if (action == Subscription)
-        shell(L"https://chatgpt.com/#settings/Subscription");
-    else {
+    else if (action == Usage || action == Usage + 1) {
         int i = action - Usage;
         used[i] = !used[i];
         accounts();

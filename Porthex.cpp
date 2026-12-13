@@ -387,6 +387,11 @@ int test() {
     if (!Calendar::hit(100, 90) || Calendar::hit(60, 20) || !Field::hit(120, 90) ||
         Accounts::hit(60, 20) || !Accounts::hit(282, 19) || TopBar::hit(151, 20))
         return 11;
+    for (int i = 0; i < 2; ++i) {
+        Accounts::available[i] = true;
+        if (Accounts::hit(92, 60 + 96 * i) || Accounts::hit(92, 85 + 96 * i) != Accounts::Usage + i)
+            return 12;
+    }
     Vault::Game unsafe{L"x", Vault::game[0].image, L"cmd.exe", L"/c test"};
     if (Vault::allowed(unsafe))
         return 7;
