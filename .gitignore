@@ -1,13 +1,27 @@
+# Build products and local development
+/obj/
+/dist/
+*.exe
+*.obj
+*.pdb
+*.ilk
+.vs/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 *.tmp
 *.log
-*.state.json
-@Resources/AIAccountsData.inc
-@Resources/GoogleData.inc
-@Resources/ServerData.inc
-@Resources/google_widget_token.json
-dist/
-.env
+
+# Per-user integrations, launcher entries and snapshots
+.env*
 *.key
 *.pem
+*.inc
+*.json
+*.lnk
+/games.tsv
+/assets/links/
+/assets/icons/*
+!/assets/icons/counter-strike-2.png
+!/assets/icons/predecessor.png
+!/assets/icons/pubg.png

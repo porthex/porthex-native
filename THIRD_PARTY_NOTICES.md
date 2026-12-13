@@ -2,7 +2,7 @@
 
 ## VirtualDesktopAccessor
 
-`@Resources/VirtualDesktopAccessor.dll` comes from:
+`assets/VirtualDesktopAccessor.dll` comes from:
 
 https://github.com/Ciantic/VirtualDesktopAccessor
 

@@ -1,85 +1,39 @@
-# Windows Porthex Theme
+# Porthex Native
 
-A near-black, graphite, and warm-silver Rainmeter desktop for Windows 11. It includes:
+Porthex is a Windows 11 desktop widget host. This is the **0.2.0 native application**, not a Rainmeter skin. The [legacy Rainmeter branch](https://github.com/porthex/porthex-native/tree/legacy/rainmeter) retains the previous code. The v1.0.x releases are for that older theme, not this application.
 
-- a full-width status bar;
-- Quiet, Work, and Deep Focus native Windows virtual-desktop profiles;
-- a low-motion desktop field;
-- optional Calendar, recent Gmail, and private-server panels;
-- a compact settings panel;
-- manual update checks, update-available status, and optional automatic updates from GitHub Releases.
+## Build and run
 
-## Install
-
-Requirements:
-
-- Windows 11
-- [Rainmeter](https://www.rainmeter.net/)
-- Python 3.11–3.13 for profiles and helper processes
-
-Download `WindowsPorthexTheme.zip` and its `.sha256` file from the latest release. Verify the hash, extract it, and run:
+Use Windows 11 x64, a Direct3D 11 GPU, Visual Studio 2022 or newer with **Desktop development with C++** (MSVC and Windows SDK), and 64-bit Python 3.11 or 3.12. Run from the repository root in PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\WindowsPorthexTheme\Install.ps1
+.\build.cmd
+python tests/test.py
+.\Porthex.exe
 ```
 
-See [docs/SETUP.md](docs/SETUP.md) for the complete setup and verification procedure.
+The offline checks run the native host in self-test mode. They do not open games, access accounts or switch desktops. Exit an existing Porthex instance before starting another copy or rebuilding its executable. There is no installer or automatic startup change.
 
-## Settings and updates
+## Desktop controls
 
-Right-click any Porthex widget and select **Porthex settings**.
+The status bar docks on the primary display. The four Corpo widgets need a secondary display with at least 900 × 950 pixels of usable space. On one monitor only the bar is shown. `assets/Corpo.png` is an optional wallpaper, not applied automatically.
 
-The settings panel provides:
+- Click the date to expand the month. Click the locked emblem to hide or show the cards.
+- Click **Refresh** on AI Accounts, or click a usage bar to switch between remaining and used quota.
+- Click a game to launch it. Swipe, scroll or use **Prev** and **Next** to change pages when there are more than 11 entries.
+- Right-click a widget, choose **Unlock widget**, drag its header (or the emblem), then choose **Lock widget**. The top bar stays docked. Positions and locks persist per user in `HKCU\Software\Porthex\Corpo\Layout`.
+- Use **Exit Porthex** in the right-click menu to release the desktop work area.
 
-- installed and latest release versions;
-- `UP TO DATE`, `UPDATE AVAILABLE`, or error state;
-- **Check update** and **Install update** actions;
-- an **Auto update** switch (`OFF` or `ON`);
-- profile setup/repair;
-- repository and setup-guide links.
+## Local configuration
 
-Updates are downloaded from the public GitHub Releases API. The updater requires both `WindowsPorthexTheme.zip` and `WindowsPorthexTheme.zip.sha256`, verifies SHA-256 before extraction, rejects path traversal, backs up the active skin, preserves user/runtime settings, and rolls back a failed file deployment.
+**Game Vault.** A clean checkout uses `games.example.tsv` with three Steam shortcuts. Copy it to `games.tsv` to customize it. Each UTF-8 line has four tab-separated fields: label, PNG under `assets/icons/` (e.g. `icons/pubg.png`), target, and arguments. Preserve the final tab for an empty argument field. Use numeric `steam://rungameid/` targets or a trusted shortcut under `assets/links/` (e.g. `links/My Game.lnk`). A local file overrides the example and must contain at least one valid entry. Local manifests, shortcuts and additional icons are ignored by Git.
 
-## Safe local configuration
+**Background providers.** Porthex looks for `%LOCALAPPDATA%\hermes\hermes-agent\venv\Scripts\python.exe` by default. To use another trusted interpreter, set `$env:PORTHEX_PYTHON = (Get-Command python.exe).Source` before launching. The UI runs independently of the providers. Virtual desktop switching uses Python and the bundled VirtualDesktopAccessor DLL; compatibility depends on the Windows build.
 
-Machine-specific values live in `@Resources/UserSettings.inc`. Runtime state and credentials are not committed or released. In particular, Google OAuth tokens remain under `%LOCALAPPDATA%\PorthexRainmeter` unless the user explicitly selects another path.
+**Accounts and calendar.** The account provider expects an existing local Hermes installation and its configured Codex accounts. Google Calendar requires `google-api-python-client`, `google-auth` and an already-authorized `google_widget_token.json` in `%LOCALAPPDATA%\Porthex\Corpo`. This build does not provide Google sign-in. These integrations can make network requests when refreshed. Keep all credentials and runtime snapshots outside the checkout.
 
-The Server panel is optional and assumes a key-only SSH alias. Edit these values if needed:
+## Source
 
-```ini
-ServerHost=hermes-cloud
-ServerAddress=hermes-cloud.tailaf56f1.ts.net
-ServerPort=2222
-```
+`Porthex.cpp` and `Host.h` manage Win32 windows, input and layout. `Draw.h` uses Direct3D 11, Direct2D, DirectWrite and DirectComposition. `Providers.h` limits concurrent Python jobs and enforces timeouts. The optional desktop tests in `tests/live.py` use pywin32 and psutil; run `python tests/live.py cursor locks` only on an idle, unobstructed desktop with the widgets locked and Game Vault on its first page.
 
-## Repository layout
-
-- `TopBar`, `Field`, `Calendar`, `Email`, `Server`, `TaskbarStatus`, `Settings`: Rainmeter skins
-- `@Resources`: shared assets and helpers
-- `Install.ps1`: reversible installer/task setup
-- `Build-Release.ps1`: deterministic release-package builder
-- `docs/SETUP.md`: human setup guide
-- `docs/AI-SETUP-GUIDE.md`: fail-closed setup guide for automation agents
-- `tests`: offline package and updater tests
-
-## Release process
-
-```powershell
-powershell -File .\Build-Release.ps1 -Version 1.0.0
-
-gh release create v1.0.0 `
-  .\dist\WindowsPorthexTheme.zip `
-  .\dist\WindowsPorthexTheme.zip.sha256 `
-  --title "Windows Porthex Theme v1.0.0" `
-  --generate-notes
-```
-
-Never publish directly from a live Rainmeter directory. Build from a clean repository checkout and inspect the generated manifest and archive first.
-
-## Third-party component
-
-`@Resources/VirtualDesktopAccessor.dll` is from [Ciantic/VirtualDesktopAccessor](https://github.com/Ciantic/VirtualDesktopAccessor), distributed under the MIT License. Its license is included at `THIRD_PARTY_NOTICES.md`.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
